@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARTEL STUDIO | Creative Collective</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #ffffff;
+            --bg: #050505;
+            --surface: #0f0f0f;
+            --text-muted: #888888;
+            --font-main: 'Inter', sans-serif;
+            --font-head: 'Outfit', sans-serif;
+            --transition: cubic-bezier(0.23, 1, 0.32, 1);
+            --in-saffron: #FF9933; --in-white: #FFFFFF; --in-green: #138808;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        @media (min-width: 1024px) {
+            * { cursor: none; }
+            #cursor {
+                width: 20px; height: 20px; background: var(--accent);
+                border-radius: 50%; position: fixed; pointer-events: none;
+                z-index: 9999; mix-blend-mode: difference;
+                transition: transform 0.2s var(--transition), opacity 0.2s ease;
+                will-change: transform;
+            }
+        }
+
+        body {
+            background-color: var(--bg);
+            color: rgb(0, 171, 250); font-family: var(--font-main);
+            overflow-x: hidden; -webkit-font-smoothing: antialiased;
+            line-height: 1.5;
+        }
+
+        .top-accent {
+            position: fixed; top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(to right, var(--in-saffron), var(--in-white), var(--in-green));
+            z-index: 1001;
+        }
+
+        /* --- STABLE SKELETON LOADER --- */
+        #loader-overlay {
+            position: fixed; inset: 0; background: var(--bg); z-index: 2000;
+            display: flex; flex-direction: column; padding: 100px 10%; gap: 30px;
+            transition: opacity 0.4s ease, visibility 0.4s;
+        }
+        .skeleton {
+            background: linear-gradient(90deg, #121212 25%, #1d1d1d 50%, #121212 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite linear;
+            border-radius: 12px;
+        }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .sk-title { width: 60%; height: 60px; }
+        .sk-text { width: 40%; height: 20px; }
+        .sk-box { width: 100%; height: 300px; }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 3px; width: 100%; padding: 20px 6%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 100; background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .logo { font-family: var(--font-head); font-weight: 700; font-size: 1.2rem; cursor: pointer; letter-spacing: -0.5px; }
+        .nav-links { display: flex; gap: 25px; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: white; }
+
+        /* --- PAGE SYSTEM --- */
+        .page { display: none; min-height: 100vh; padding-top: 120px; opacity: 0; }
+        .page.active { display: block; opacity: 1; animation: pageEnter 0.6s var(--transition) forwards; }
+        @keyframes pageEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- HERO ANIMATIONS --- */
+        .hero-reveal-h1 { opacity: 0; transform: translateY(30px); animation: heroFadeIn 0.8s var(--transition) forwards; animation-delay: 0.4s; }
+        .hero-reveal-p { opacity: 0; transform: translateY(20px); animation: heroFadeIn 0.8s var(--transition) forwards; animation-delay: 0.6s; }
+        .hero-reveal-btn { opacity: 0; animation: heroFadeIn 0.8s var(--transition) forwards; animation-delay: 0.8s; }
+        @keyframes heroFadeIn { to { opacity: 1; transform: translateY(0); } }
+
+        /* --- UI COMPONENTS --- */
+        .container { padding: 40px 10%; max-width: 1400px; margin: 0 auto; }
+        .hero-h1 { font-family: var(--font-head); font-size: clamp(2.8rem, 9vw, 6.5rem); line-height: 0.95; margin-bottom: 2rem; font-weight: 700; }
+        .section-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 4px; color: var(--text-muted); margin-bottom: 20px; display: block; }
+        
+        .cta-btn {
+            position: relative; padding: 18px 40px; background: white; color: black;
+            text-decoration: none; font-weight: 600; font-size: 0.95rem;
+            border-radius: 100px; display: inline-block; transition: 0.3s var(--transition);
+            border: none; cursor: pointer;
+        }
+        .cta-btn:hover { transform: scale(1.05); box-shadow: 0 10px 30px rgba(255,255,255,0.15); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-top: 40px; }
+        .card { 
+            background: var(--surface); padding: 40px; border-radius: 28px;
+            border: 1px solid rgba(255,255,255,0.05); transition: 0.4s var(--transition);
+        }
+        .card:hover { border-color: rgba(255,255,255,0.15); background: #141414; }
+
+        /* --- OPTIMIZED SOCIAL CARD (ORIGINAL ICONS) --- */
+        .social-card-container { padding: 40px 10%; margin-bottom: 40px; }
+        .social-card {
+            background: var(--surface); padding: 40px; border-radius: 28px;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+        }
+        .social-links { display: flex; gap: 25px; margin-top: 25px; }
+        .social-icon-btn { 
+            width: 54px; height: 54px; border-radius: 18px; background: #1a1a1a;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.3s var(--transition); border: 1px solid #333;
+        }
+        .social-icon-btn svg { width: 24px; height: 24px; fill: var(--text-muted); transition: 0.3s; }
+        .social-icon-btn:hover { border-color: white; transform: translateY(-5px); background: #222; }
+        .social-icon-btn:hover svg { fill: white; }
+
+        /* --- PAGE 3 SLIDE --- */
+        .slide-in-text { opacity: 0; transform: translateX(-100px); animation: slideToCenter 1s var(--transition) forwards; }
+        @keyframes slideToCenter { to { opacity: 1; transform: translateX(0); } }
+
+        /* MOBILE OPTIMIZATIONS */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .container, .social-card-container { padding: 40px 8%; }
+            .hero-h1 { margin-bottom: 1.5rem; }
+            #cursor { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-accent"></div>
+    <div id="cursor"></div>
+
+    <div id="loader-overlay">
+        <div class="skeleton sk-title"></div>
+        <div class="skeleton sk-text"></div>
+        <div class="skeleton sk-box"></div>
+    </div>
+
+    <nav>
+        <div class="logo hover-target" onclick="showPage('home')">CARTEL STUDIO</div>
+        <div class="nav-links">
+            <a href="javascript:void(0)" onclick="showPage('home')" class="hover-target">Home</a>
+            <a href="javascript:void(0)" onclick="showPage('information')" class="hover-target">Information</a>
+            <a href="javascript:void(0)" onclick="showPage('work')" class="hover-target">Work</a>
+            <a href="javascript:void(0)" onclick="showPage('feedback')" class="hover-target">Feedback</a>
+        </div>
+    </nav>
+
+    <main id="home" class="page active">
+        <div class="container">
+            <span class="section-label hero-reveal-p">Independent Tech Collective</span>
+            <h1 class="hero-h1 hero-reveal-h1">Building the<br>future of play.</h1>
+            <p class="hero-reveal-p" style="color:var(--text-muted); max-width: 520px; margin-bottom: 2.5rem; font-size: 1.15rem; line-height: 1.6;">
+                We engineer high-fidelity digital experiences for a community that refuses to settle for the ordinary.
+            </p>
+            <div class="hero-reveal-btn">
+                <button onclick="showPage('information')" class="cta-btn hover-target">EXPLORE</button>
+            </div>
+        </div>
+    </main>
+
+    <main id="information" class="page">
+        <div class="container">
+            <span class="section-label">About CARTEL STUDIO:</span>
+            <h2 style="font-family: var(--font-head); font-size: 3.5rem; margin-bottom: 25px; letter-spacing: -1px;">The Collective</h2>
+            <div style="max-width: 800px;">
+                <p style="color:var(--text-muted); line-height: 1.8; margin-bottom: 20px; font-size: 1.1rem;">
+                    <strong>Cartel Studio</strong> represents a new wave of independent developer collectives leveraging modern technology and social media to build direct connections with audiences. It is a dynamic group focused on creating diverse digital products across gaming and software applications. The studio thrives on flexibility, creativity, and innovation.
+Cartel Studio uses a strong social media presence as a strategic advantage to showcase projects, engage users, gather feedback, and build a loyal community without relying on traditional publishers. This grassroots approach allows full creative independence and real-time audience interaction.
+                </p>
+                <p style="color:var(--text-muted); line-height: 1.8; font-size: 1.1rem;">
+                 Operating as a collective rather than a traditional hierarchical structure, Cartel Studio can rapidly adapt, pivot between projects, and utilize diverse skills within its developer network. It represents the future of agile, community-driven development teams that challenge industry norms and bring fresh ideas to gaming and software.As a dynamic group of developers, Cartel Studio focuses on creating diverse digital products across both gaming and software applications, demonstrating the flexibility and creative ambition characteristic of emerging indie studios.   
+                </p>
+                
+                <div style="margin-top: 40px;">
+                    <button onclick="showPage('work')" class="cta-btn hover-target" style="background: transparent; border: 1px solid white; color: white;">Next</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="work" class="page">
+        <div class="container">
+            <span class="section-label"> Projects Library</span>
+            <h2 style="font-family: var(--font-head); font-size: 3.5rem; margin-bottom: 25px; letter-spacing: -1px;">Applications & Games</h2>
+            <div class="grid">
+                <div class="card">
+                    <span style="font-size: 0.65rem; color: var(--in-saffron); font-weight: 700;">Software</span>
+                    <h3 style="margin: 15px 0; font-size: 1.8rem; font-family: var(--font-head);">APEX KALKI 4.O</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 25px; line-height: 1.6;">APEX ai KALKI 4.O is a Operating system designed for high-performance computing.</p>
+                    <div style="display: flex; gap: 12px;">
+                        <button onclick="triggerDownload()" class="cta-btn hover-target" style="padding: 12px 28px; font-size: 0.85rem;">Download</button>
+                        <button onclick="shareApp('APEX KALKI 4.O')" class="cta-btn hover-target" style="padding: 12px 28px; font-size: 0.85rem; background:transparent; border:1px solid #333; color:white;">Share</button>
+                    </div>
+                </div>
+                <div class="card" style="border: 1px dashed #333; display: flex; align-items: center; justify-content: center; text-align: center; opacity: 0.6;">
+                    <p style="color: #666; font-size: 0.9rem; letter-spacing: 1px;">[ FUTURE UPLOAD SLOT ]</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 50px;">
+                <button onclick="showPage('feedback')" class="cta-btn hover-target" style="background: transparent; border: 1px solid white; color: white;">Next</button>
+            </div>
+        </div>
+    </main>
+
+    <main id="feedback" class="page">
+        <div class="container">
+            <div style="background: var(--surface); padding: 50px; border-radius: 32px; max-width: 650px; border: 1px solid rgba(255,255,255,0.03);">
+                <span class="section-label">Quality Control</span>
+                <h3 style="font-family: var(--font-head); font-size: 2rem; margin-bottom: 25px;">Bug Reporting</h3>
+                <form onsubmit="event.preventDefault(); alert('Transmission Received!'); this.reset();">
+                    <input type="text" placeholder="Application Name" required style="width: 100%; padding: 18px; background: #1a1a1a; border: 1px solid #333; color: white; border-radius: 14px; margin-bottom: 12px; font-family: inherit;">
+                    <textarea rows="4" placeholder="Describe the glitch or UI error..." required style="width: 100%; padding: 18px; background: #1a1a1a; border: 1px solid #333; color: white; border-radius: 14px; margin-bottom: 12px; font-family: inherit; resize: none;"></textarea>
+                    <button type="submit" class="cta-btn hover-target" style="width:100%;">Submit Report</button>
+                </form>
+            </div>
+
+            <div style="margin-top: 50px;">
+                <button onclick="showPage('home')" class="cta-btn hover-target">BACK TO HOME</button>
+            </div>
+        </div>
+    </main>
+
+    <main id="redirect" class="page">
+        <div class="container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 65vh; text-align: center;">
+            <h2 class="hero-h1 slide-in-text">Coming<br>Soon.</h2>
+            <p class="slide-in-text" style="color: var(--text-muted); animation-delay: 0.2s; font-size: 1.1rem;">Establishing secure link to Cartel Studio assets...</p>
+            <button onclick="showPage('work')" class="cta-btn hover-target" style="margin-top: 40px; background: transparent; border: 1px solid #333; color: white;">Cancel Connection</button>
+        </div>
+    </main>
+
+    <div class="social-card-container">
+        <div class="social-card">
+            <span class="section-label" style="margin-bottom: 5px;">Follow the Studio</span>
+            <div class="social-links">
+                <a href="https://www.instagram.com/cartelstudioofficial?igsh=djNnc2htbzRxZHN4" class="social-icon-btn hover-target" title="Instagram">
+                    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                </a>
+                <a href="https://www.youtube.com/@cartelstudioofficial" class="social-icon-btn hover-target" title="YouTube">
+                    <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                </a>
+                <a href="https://x.com/CartelStud94136" class="social-icon-btn hover-target" title="Twitter">
+                    <svg viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer style="padding: 60px 10%; text-align: center; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid #111; letter-spacing: 1px;">
+        &copy; 2026 CARTEL STUDIO. Powered by APEX TEAM.
+    </footer>
+
+    <script>
+        // Custom Cursor Logic
+        const cursor = document.getElementById('cursor');
+        if (cursor) {
+            document.addEventListener('mousemove', (e) => {
+                requestAnimationFrame(() => {
+                    cursor.style.left = e.clientX + 'px';
+                    cursor.style.top = e.clientY + 'px';
+                });
+            });
+            document.querySelectorAll('.hover-target').forEach(item => {
+                item.addEventListener('mouseenter', () => cursor.style.transform = 'scale(2)');
+                item.addEventListener('mouseleave', () => cursor.style.transform = 'scale(1)');
+            });
+        }
+
+        // Optimized SPA Navigation
+        function showPage(pageId) {
+            const loader = document.getElementById('loader-overlay');
+            loader.style.visibility = 'visible';
+            loader.style.opacity = '1';
+
+            setTimeout(() => {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                const targetPage = document.getElementById(pageId);
+                targetPage.classList.add('active');
+                
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.visibility = 'hidden', 400);
+                window.scrollTo(0, 0);
+            }, 600);
+        }
+
+        // Final Initializer
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('loader-overlay');
+                loader.style.opacity = '0';
+                setTimeout(() => loader.style.visibility = 'hidden', 400);
+            }, 1000);
+        });
+
+        function triggerDownload() { showPage('redirect'); }
+
+        async function shareApp(name) {
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'Cartel Studio', text: 'Checkout ' + name, url: window.location.href });
+                } catch (err) {}
+            } else {
+                alert("Share link copied to clipboard!");
+            }
+        }
+    </script>
+</body>
+</html>
